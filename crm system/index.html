@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AeroCRM - Premium Customer Relationship Management</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Background Ambient Glow -->
+  <div class="ambient-glow bg-primary"></div>
+  <div class="ambient-glow bg-secondary"></div>
+
+  <!-- Role Simulation Header -->
+  <div id="role-simulator" class="role-simulator-bar">
+    <div class="simulator-label">
+      <span class="pulse-dot"></span>
+      <strong>RBAC Simulator Mode:</strong>
+    </div>
+    <div class="simulator-actions">
+      <button class="role-btn active" data-role="Admin" id="btn-role-admin">Admin</button>
+      <button class="role-btn" data-role="Manager" id="btn-role-manager">Manager</button>
+      <button class="role-btn" data-role="Agent" id="btn-role-agent">Agent</button>
+    </div>
+    <div class="simulator-info" id="role-permissions-info">
+      Full access: Read/Write/Delete contacts, Manage billing & payments.
+    </div>
+  </div>
+
+  <!-- Main Shell -->
+  <div id="app-shell" class="app-shell hidden">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-logo">A</div>
+        <span class="brand-name">AeroCRM</span>
+      </div>
+      
+      <nav class="sidebar-nav">
+        <a href="#dashboard" class="nav-item active" id="nav-dashboard">
+          <svg class="nav-icon" viewBox="0 0 24 24"><path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></svg>
+          Dashboard
+        </a>
+        <a href="#contacts" class="nav-item" id="nav-contacts">
+          <svg class="nav-icon" viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+          Contacts
+        </a>
+        <a href="#payments" class="nav-item" id="nav-payments">
+          <svg class="nav-icon" viewBox="0 0 24 24"><path d="M21 18v1c0 1.1-.9 2-2 2H5c-1.11 0-2-.9-2-2V5c0-1.1.89-2 2-2h14c1.1 0 2 .9 2 2v1h-9c-1.11 0-2 .9-2 2v8c0 1.1.89 2 2 2h9zm-9-2h10V8H12v8zm4-2.5c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/></svg>
+          Payments
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-profile">
+          <div class="user-avatar" id="user-avatar">AD</div>
+          <div class="user-meta">
+            <div class="user-name" id="user-name-display">Admin User</div>
+            <div class="user-role" id="user-role-display">Administrator</div>
+          </div>
+        </div>
+        <button class="logout-btn" id="btn-logout" title="Sign Out">
+          <svg viewBox="0 0 24 24"><path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z"/></svg>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content Shell -->
+    <main class="main-content">
+      <!-- Dashboard Screen -->
+      <section id="screen-dashboard" class="app-screen">
+        <div class="screen-header">
+          <h1>Dashboard Overview</h1>
+          <p class="subtitle">Quick statistics, analytics and growth insights</p>
+        </div>
+
+        <div class="stats-grid">
+          <div class="card stat-card">
+            <div class="stat-icon-wrapper bg-blue-tint">
+              <svg viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+            </div>
+            <div class="stat-content">
+              <h3 class="stat-value" id="stat-total-contacts">0</h3>
+              <p class="stat-label">Total Contacts</p>
+            </div>
+            <div class="stat-growth positive">+12.5%</div>
+          </div>
+
+          <div class="card stat-card">
+            <div class="stat-icon-wrapper bg-emerald-tint">
+              <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17h-2v-2h2v2zm2.07-7.75l-.9.92C13.45 12.9 13 13.5 13 15h-2v-.5c0-1.1.45-2.1 1.17-2.83l1.24-1.26c.37-.36.59-.86.59-1.41 0-1.1-.9-2-2-2s-2 .9-2 2H7c0-2.76 2.24-5 5-5s5 2.24 5 5c0 1.04-.42 1.99-1.07 2.75z"/></svg>
+            </div>
+            <div class="stat-content">
+              <h3 class="stat-value" id="stat-active-users">0</h3>
+              <p class="stat-label">System Roles</p>
+            </div>
+            <div class="stat-growth">Fixed</div>
+          </div>
+
+          <div class="card stat-card">
+            <div class="stat-icon-wrapper bg-violet-tint">
+              <svg viewBox="0 0 24 24"><path d="M21 18v1c0 1.1-.9 2-2 2H5c-1.11 0-2-.9-2-2V5c0-1.1.89-2 2-2h14c1.1 0 2 .9 2 2v1h-9c-1.11 0-2 .9-2 2v8c0 1.1.89 2 2 2h9zm-9-2h10V8H12v8z"/></svg>
+            </div>
+            <div class="stat-content">
+              <h3 class="stat-value" id="stat-total-revenue">$0.00</h3>
+              <p class="stat-label">Total Revenue</p>
+            </div>
+            <div class="stat-growth positive">+22.4%</div>
+          </div>
+        </div>
+
+        <div class="dashboard-details">
+          <!-- css chart visualization -->
+          <div class="card chart-card">
+            <div class="card-header">
+              <h2>Growth Overview</h2>
+              <span class="badge">Monthly</span>
+            </div>
+            <div class="chart-container">
+              <div class="chart-bars">
+                <div class="chart-bar-col">
+                  <div class="chart-bar" style="height: 40%">
+                    <span class="bar-tooltip">$1,200</span>
+                  </div>
+                  <span class="chart-label">Jan</span>
+                </div>
+                <div class="chart-bar-col">
+                  <div class="chart-bar" style="height: 55%">
+                    <span class="bar-tooltip">$1,850</span>
+                  </div>
+                  <span class="chart-label">Feb</span>
+                </div>
+                <div class="chart-bar-col">
+                  <div class="chart-bar" style="height: 70%">
+                    <span class="bar-tooltip">$2,400</span>
+                  </div>
+                  <span class="chart-label">Mar</span>
+                </div>
+                <div class="chart-bar-col">
+                  <div class="chart-bar" style="height: 60%">
+                    <span class="bar-tooltip">$1,990</span>
+                  </div>
+                  <span class="chart-label">Apr</span>
+                </div>
+                <div class="chart-bar-col">
+                  <div class="chart-bar" style="height: 85%" id="chart-revenue-may">
+                    <span class="bar-tooltip" id="chart-tooltip-may">$2,800</span>
+                  </div>
+                  <span class="chart-label">May</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- recent contacts list -->
+          <div class="card recent-list-card">
+            <div class="card-header">
+              <h2>Recent Contacts</h2>
+              <a href="#contacts" class="link-to-all">View All</a>
+            </div>
+            <ul class="recent-list" id="dashboard-recent-contacts">
+              <!-- Dynamically populated -->
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- Contacts Screen -->
+      <section id="screen-contacts" class="app-screen hidden">
+        <div class="screen-header row">
+          <div>
+            <h1>Contact Database</h1>
+            <p class="subtitle">Search, organize and configure CRM client pipelines</p>
+          </div>
+          <button class="btn btn-primary" id="btn-open-create-contact-modal">
+            <svg viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+            Add Contact
+          </button>
+        </div>
+
+        <div class="card table-card">
+          <div class="table-filter-bar">
+            <div class="search-input-wrapper">
+              <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+              <input type="text" id="search-contacts" placeholder="Search contacts by name, email or company...">
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="data-table" id="contacts-table">
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Email</th>
+                  <th>Phone</th>
+                  <th>Company</th>
+                  <th>Owner</th>
+                  <th class="actions-header">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="contacts-table-body">
+                <!-- Dynamically populated -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Payments Screen -->
+      <section id="screen-payments" class="app-screen hidden">
+        <div class="screen-header">
+          <h1>Payments & Billing</h1>
+          <p class="subtitle">Process client transactions and view billing logs</p>
+        </div>
+
+        <div class="payments-content-grid">
+          <!-- Payment gateway form simulation -->
+          <div class="card payment-sim-card">
+            <div class="card-header">
+              <h2>Stripe Simulation</h2>
+              <span class="payment-badge-active">Connected</span>
+            </div>
+            
+            <form id="payment-gateway-form" class="payment-form">
+              <div class="form-group">
+                <label for="pay-amount">Charge Amount (USD)</label>
+                <div class="amount-input-container">
+                  <span class="currency-symbol">$</span>
+                  <input type="number" id="pay-amount" min="1" step="0.01" value="99.00" required>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label>Card details</label>
+                <div class="card-details-mock">
+                  <svg viewBox="0 0 24 24" class="card-icon"><path d="M20 4H4c-1.11 0-1.99.89-1.99 2L2 18c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V6c0-1.11-.89-2-2-2zm0 14H4v-6h16v6zm0-10H4V6h16v8z"/></svg>
+                  <span class="card-number-mock">••••  ••••  ••••  4242</span>
+                  <span class="card-expiry-mock">12 / 29</span>
+                </div>
+              </div>
+
+              <button type="submit" class="btn btn-primary btn-block" id="btn-process-payment">
+                Charge Customer
+              </button>
+            </form>
+          </div>
+
+          <!-- Billing Transaction list -->
+          <div class="card transaction-history-card">
+            <div class="card-header">
+              <h2>Transaction Audit Ledger</h2>
+            </div>
+            <div class="table-responsive">
+              <table class="data-table" id="payments-table">
+                <thead>
+                  <tr>
+                    <th>Transaction ID</th>
+                    <th>User ID</th>
+                    <th>Amount</th>
+                    <th>Status</th>
+                    <th>Timestamp</th>
+                  </tr>
+                </thead>
+                <tbody id="payments-table-body">
+                  <!-- Dynamically populated -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Authentication Shell (Login Screen) -->
+  <div id="auth-shell" class="auth-shell">
+    <div class="auth-card">
+      <div class="auth-header">
+        <div class="auth-logo">A</div>
+        <h1>Welcome to AeroCRM</h1>
+        <p>Sign in to access your dashboard</p>
+      </div>
+
+      <div class="alert alert-danger hidden" id="login-error-alert">
+        Invalid email or password. Please try again.
+      </div>
+
+      <form id="login-form">
+        <div class="form-group">
+          <label for="login-email">Email Address</label>
+          <input type="email" id="login-email" value="admin@aerocrm.com" required placeholder="name@company.com">
+        </div>
+        
+        <div class="form-group">
+          <label for="login-password">Password</label>
+          <input type="password" id="login-password" value="admin123" required placeholder="Enter password">
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block">Sign In</button>
+      </form>
+
+      <div class="auth-presets">
+        <p class="presets-title">Quick Demo Login Presets:</p>
+        <div class="preset-links">
+          <button type="button" class="preset-btn" data-email="admin@aerocrm.com" data-pass="admin123">Admin</button>
+          <button type="button" class="preset-btn" data-email="manager@aerocrm.com" data-pass="manager123">Manager</button>
+          <button type="button" class="preset-btn" data-email="agent@aerocrm.com" data-pass="agent123">Agent</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add/Edit Contact Modal -->
+  <div id="contact-modal" class="modal hidden">
+    <div class="modal-backdrop" id="contact-modal-backdrop"></div>
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 id="contact-modal-title">Add New Contact</h2>
+        <button class="modal-close" id="btn-close-contact-modal">&times;</button>
+      </div>
+      
+      <form id="contact-form">
+        <input type="hidden" id="contact-id">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="contact-first-name">First Name</label>
+            <input type="text" id="contact-first-name" required placeholder="John">
+          </div>
+          <div class="form-group">
+            <label for="contact-last-name">Last Name</label>
+            <input type="text" id="contact-last-name" required placeholder="Doe">
+          </div>
+        </div>
+        
+        <div class="form-group">
+          <label for="contact-email">Email Address</label>
+          <input type="email" id="contact-email" required placeholder="john.doe@example.com">
+        </div>
+
+        <div class="form-group">
+          <label for="contact-phone">Phone Number</label>
+          <input type="tel" id="contact-phone" placeholder="+1 (555) 019-2834">
+        </div>
+
+        <div class="form-group">
+          <label for="contact-company">Company</label>
+          <input type="text" id="contact-company" placeholder="Acme Corporation">
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="btn-cancel-contact-modal">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="btn-submit-contact">Save Contact</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Notification Toast -->
+  <div id="toast" class="toast hidden">
+    <div class="toast-body" id="toast-message">Notification message goes here</div>
+  </div>
+
+  <!-- Dynamic Logic script -->
+  <script type="module" src="app.js"></script>
+</body>
+</html>

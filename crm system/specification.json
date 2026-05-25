@@ -1,0 +1,664 @@
+{
+  "app_name": "CRM System",
+  "intent": {
+    "app_type": "CRM (Customer Relationship Management)",
+    "features": [
+      "User Authentication (Login/Logout)",
+      "Contact Management (CRUD contacts)",
+      "Dashboard Metrics & Analytics",
+      "Role-Based Access Control (RBAC)",
+      "Payment/Subscription Processing"
+    ],
+    "entities": [
+      "User",
+      "Contact",
+      "Role",
+      "Payment"
+    ],
+    "roles": [
+      "Admin",
+      "Manager",
+      "Agent"
+    ],
+    "assumptions": [
+      "JWT-based authentication is used for secure API requests.",
+      "Payments are processed through a third-party integration (e.g., Stripe) with local transaction records.",
+      "Dashboard displays aggregated stats (e.g., total contacts, total revenue, recent activity).",
+      "Contacts are owned by users/accounts and follow permission rules based on user roles."
+    ],
+    "complexity": "medium"
+  },
+  "architecture": {
+    "modules": [
+      "AuthModule",
+      "ContactModule",
+      "DashboardModule",
+      "PaymentModule",
+      "RoleModule"
+    ],
+    "entities": [
+      "User",
+      "Contact",
+      "Role",
+      "Payment"
+    ],
+    "roles_permissions": {
+      "Admin": [
+        "read:contacts",
+        "create:contacts",
+        "update:contacts",
+        "delete:contacts",
+        "read:payments",
+        "create:payments",
+        "read:roles",
+        "update:roles",
+        "read:dashboard"
+      ],
+      "Manager": [
+        "read:contacts",
+        "create:contacts",
+        "update:contacts",
+        "read:payments",
+        "read:dashboard"
+      ],
+      "Agent": [
+        "read:contacts",
+        "create:contacts",
+        "update:contacts",
+        "read:dashboard"
+      ]
+    },
+    "user_flows": [
+      {
+        "flow_name": "User Authentication",
+        "steps": [
+          "Enter credentials",
+          "Verify password",
+          "Generate JWT token",
+          "Redirect to Dashboard"
+        ]
+      },
+      {
+        "flow_name": "Manage Contact",
+        "steps": [
+          "View contact list",
+          "Click create contact",
+          "Submit contact form",
+          "Save to DB",
+          "Refresh list"
+        ]
+      },
+      {
+        "flow_name": "Process Payment",
+        "steps": [
+          "Initiate payment",
+          "Send to Stripe API",
+          "Receive webhook",
+          "Record payment in DB",
+          "Update subscription status"
+        ]
+      }
+    ],
+    "business_rules": [
+      "Only Admin can delete contacts.",
+      "Only Admin can view full payment history and manage roles.",
+      "A contact must have at least an email or phone number.",
+      "Payments must be successfully verified before updating user status."
+    ]
+  },
+  "db_schema": {
+    "tables": [
+      {
+        "table_name": "roles",
+        "fields": [
+          {
+            "name": "id",
+            "type": "integer",
+            "constraints": ["primary_key", "autoincrement"]
+          },
+          {
+            "name": "name",
+            "type": "varchar",
+            "constraints": ["unique", "not_null"]
+          },
+          {
+            "name": "permissions",
+            "type": "text",
+            "constraints": ["not_null"]
+          }
+        ]
+      },
+      {
+        "table_name": "users",
+        "fields": [
+          {
+            "name": "id",
+            "type": "integer",
+            "constraints": ["primary_key", "autoincrement"]
+          },
+          {
+            "name": "email",
+            "type": "varchar",
+            "constraints": ["unique", "not_null"]
+          },
+          {
+            "name": "password_hash",
+            "type": "varchar",
+            "constraints": ["not_null"]
+          },
+          {
+            "name": "role_id",
+            "type": "integer",
+            "constraints": ["foreign_key references roles(id)", "not_null"]
+          },
+          {
+            "name": "created_at",
+            "type": "timestamp",
+            "constraints": ["not_null"]
+          }
+        ]
+      },
+      {
+        "table_name": "contacts",
+        "fields": [
+          {
+            "name": "id",
+            "type": "integer",
+            "constraints": ["primary_key", "autoincrement"]
+          },
+          {
+            "name": "first_name",
+            "type": "varchar",
+            "constraints": ["not_null"]
+          },
+          {
+            "name": "last_name",
+            "type": "varchar",
+            "constraints": ["not_null"]
+          },
+          {
+            "name": "email",
+            "type": "varchar",
+            "constraints": ["not_null"]
+          },
+          {
+            "name": "phone",
+            "type": "varchar",
+            "constraints": ["nullable"]
+          },
+          {
+            "name": "company",
+            "type": "varchar",
+            "constraints": ["nullable"]
+          },
+          {
+            "name": "owner_id",
+            "type": "integer",
+            "constraints": ["foreign_key references users(id)", "not_null"]
+          },
+          {
+            "name": "created_at",
+            "type": "timestamp",
+            "constraints": ["not_null"]
+          }
+        ]
+      },
+      {
+        "table_name": "payments",
+        "fields": [
+          {
+            "name": "id",
+            "type": "integer",
+            "constraints": ["primary_key", "autoincrement"]
+          },
+          {
+            "name": "user_id",
+            "type": "integer",
+            "constraints": ["foreign_key references users(id)", "not_null"]
+          },
+          {
+            "name": "amount",
+            "type": "decimal(10,2)",
+            "constraints": ["not_null"]
+          },
+          {
+            "name": "status",
+            "type": "varchar",
+            "constraints": ["not_null"]
+          },
+          {
+            "name": "stripe_payment_intent_id",
+            "type": "varchar",
+            "constraints": ["unique", "not_null"]
+          },
+          {
+            "name": "created_at",
+            "type": "timestamp",
+            "constraints": ["not_null"]
+          }
+        ]
+      }
+    ],
+    "relations": [
+      {
+        "from_table": "users",
+        "from_field": "role_id",
+        "to_table": "roles",
+        "to_field": "id",
+        "type": "many_to_one"
+      },
+      {
+        "from_table": "contacts",
+        "from_field": "owner_id",
+        "to_table": "users",
+        "to_field": "id",
+        "type": "many_to_one"
+      },
+      {
+        "from_table": "payments",
+        "from_field": "user_id",
+        "to_table": "users",
+        "to_field": "id",
+        "type": "many_to_one"
+      }
+    ]
+  },
+  "api_schema": {
+    "endpoints": [
+      {
+        "path": "/api/auth/login",
+        "method": "POST",
+        "auth_required": false,
+        "request_body": {
+          "email": {
+            "type": "string",
+            "required": true
+          },
+          "password": {
+            "type": "string",
+            "required": true
+          }
+        },
+        "response_body": {
+          "token": {
+            "type": "string"
+          },
+          "user": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "integer"
+              },
+              "email": {
+                "type": "string"
+              },
+              "role_id": {
+                "type": "integer"
+              }
+            }
+          }
+        }
+      },
+      {
+        "path": "/api/contacts",
+        "method": "GET",
+        "auth_required": true,
+        "request_body": {},
+        "response_body": {
+          "contacts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "integer"
+                },
+                "first_name": {
+                  "type": "string"
+                },
+                "last_name": {
+                  "type": "string"
+                },
+                "email": {
+                  "type": "string"
+                },
+                "phone": {
+                  "type": "string"
+                },
+                "company": {
+                  "type": "string"
+                },
+                "owner_id": {
+                  "type": "integer"
+                },
+                "created_at": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "path": "/api/contacts",
+        "method": "POST",
+        "auth_required": true,
+        "request_body": {
+          "first_name": {
+            "type": "string",
+            "required": true
+          },
+          "last_name": {
+            "type": "string",
+            "required": true
+          },
+          "email": {
+            "type": "string",
+            "required": true
+          },
+          "phone": {
+            "type": "string",
+            "required": false
+          },
+          "company": {
+            "type": "string",
+            "required": false
+          }
+        },
+        "response_body": {
+          "contact": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "integer"
+              },
+              "first_name": {
+                "type": "string"
+              },
+              "last_name": {
+                "type": "string"
+              },
+              "email": {
+                "type": "string"
+              },
+              "phone": {
+                "type": "string"
+              },
+              "company": {
+                "type": "string"
+              },
+              "owner_id": {
+                "type": "integer"
+              },
+              "created_at": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      {
+        "path": "/api/contacts/{id}",
+        "method": "PUT",
+        "auth_required": true,
+        "request_body": {
+          "first_name": {
+            "type": "string",
+            "required": true
+          },
+          "last_name": {
+            "type": "string",
+            "required": true
+          },
+          "email": {
+            "type": "string",
+            "required": true
+          },
+          "phone": {
+            "type": "string",
+            "required": false
+          },
+          "company": {
+            "type": "string",
+            "required": false
+          }
+        },
+        "response_body": {
+          "contact": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "integer"
+              },
+              "first_name": {
+                "type": "string"
+              },
+              "last_name": {
+                "type": "string"
+              },
+              "email": {
+                "type": "string"
+              },
+              "phone": {
+                "type": "string"
+              },
+              "company": {
+                "type": "string"
+              },
+              "owner_id": {
+                "type": "integer"
+              },
+              "created_at": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      {
+        "path": "/api/contacts/{id}",
+        "method": "DELETE",
+        "auth_required": true,
+        "request_body": {},
+        "response_body": {
+          "success": {
+            "type": "boolean"
+          }
+        }
+      },
+      {
+        "path": "/api/dashboard/stats",
+        "method": "GET",
+        "auth_required": true,
+        "request_body": {},
+        "response_body": {
+          "total_contacts": {
+            "type": "integer"
+          },
+          "total_revenue": {
+            "type": "number"
+          },
+          "active_users": {
+            "type": "integer"
+          }
+        }
+      },
+      {
+        "path": "/api/payments",
+        "method": "POST",
+        "auth_required": true,
+        "request_body": {
+          "amount": {
+            "type": "number",
+            "required": true
+          }
+        },
+        "response_body": {
+          "payment": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "integer"
+              },
+              "user_id": {
+                "type": "integer"
+              },
+              "amount": {
+                "type": "number"
+              },
+              "status": {
+                "type": "string"
+              },
+              "stripe_payment_intent_id": {
+                "type": "string"
+              },
+              "created_at": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      {
+        "path": "/api/payments",
+        "method": "GET",
+        "auth_required": true,
+        "request_body": {},
+        "response_body": {
+          "payments": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "integer"
+                },
+                "user_id": {
+                  "type": "integer"
+                },
+                "amount": {
+                  "type": "number"
+                },
+                "status": {
+                  "type": "string"
+                },
+                "stripe_payment_intent_id": {
+                  "type": "string"
+                },
+                "created_at": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "ui_schema": {
+    "pages": [
+      {
+        "page_name": "LoginPage",
+        "route": "/login",
+        "components": [
+          {
+            "component_name": "LoginForm",
+            "type": "form",
+            "bindings": {
+              "inputs": {
+                "email": "api_schema.endpoints[/api/auth/login].request_body.email",
+                "password": "api_schema.endpoints[/api/auth/login].request_body.password"
+              },
+              "action": "api_schema.endpoints[/api/auth/login]"
+            }
+          }
+        ]
+      },
+      {
+        "page_name": "DashboardPage",
+        "route": "/dashboard",
+        "components": [
+          {
+            "component_name": "StatsCard",
+            "type": "display",
+            "bindings": {
+              "total_contacts": "api_schema.endpoints[/api/dashboard/stats].response_body.total_contacts",
+              "total_revenue": "api_schema.endpoints[/api/dashboard/stats].response_body.total_revenue"
+            }
+          },
+          {
+            "component_name": "RecentContactsList",
+            "type": "list",
+            "bindings": {
+              "items": "api_schema.endpoints[/api/contacts].response_body.contacts"
+            }
+          }
+        ]
+      },
+      {
+        "page_name": "ContactsPage",
+        "route": "/contacts",
+        "components": [
+          {
+            "component_name": "ContactTable",
+            "type": "table",
+            "bindings": {
+              "rows": "api_schema.endpoints[/api/contacts].response_body.contacts",
+              "delete_action": "api_schema.endpoints[/api/contacts/{id}].method[DELETE]",
+              "edit_action": "api_schema.endpoints[/api/contacts/{id}].method[PUT]"
+            }
+          },
+          {
+            "component_name": "ContactForm",
+            "type": "form",
+            "bindings": {
+              "inputs": {
+                "first_name": "api_schema.endpoints[/api/contacts].request_body.first_name",
+                "last_name": "api_schema.endpoints[/api/contacts].request_body.last_name",
+                "email": "api_schema.endpoints[/api/contacts].request_body.email",
+                "phone": "api_schema.endpoints[/api/contacts].request_body.phone",
+                "company": "api_schema.endpoints[/api/contacts].request_body.company"
+              },
+              "action": "api_schema.endpoints[/api/contacts].method[POST]"
+            }
+          }
+        ]
+      },
+      {
+        "page_name": "PaymentsPage",
+        "route": "/payments",
+        "components": [
+          {
+            "component_name": "PaymentHistoryTable",
+            "type": "table",
+            "bindings": {
+              "rows": "api_schema.endpoints[/api/payments].response_body.payments"
+            }
+          },
+          {
+            "component_name": "PaymentButton",
+            "type": "button",
+            "bindings": {
+              "action": "api_schema.endpoints[/api/payments].method[POST]"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "auth_model": {
+    "mechanism": "JWT (JSON Web Token)",
+    "storage": "localStorage / HttpOnly Cookie",
+    "token_header": "Authorization: Bearer <token>",
+    "token_payload": {
+      "user_id": "integer",
+      "email": "string",
+      "role": "string",
+      "exp": "timestamp"
+    }
+  },
+  "validation_report": {
+    "valid": true,
+    "errors": []
+  }
+}
